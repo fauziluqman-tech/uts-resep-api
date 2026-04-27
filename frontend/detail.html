@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Detail</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+    </head>
+
+    <body class="bg-light">
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between mb-3">
+                <button onclick="back()" class="btn btn-secondary">
+                    ⬅ Kembali
+                </button>
+
+                <div>
+                    <button onclick="edit()" class="btn btn-warning">
+                        ✏️ Edit
+                    </button>
+                    <button onclick="fav()" class="btn btn-danger">
+                        ❤️ Favorit
+                    </button>
+                </div>
+            </div>
+
+            <div id="content" class="card shadow p-3"></div>
+
+            <button onclick="hapus()" class="btn btn-danger mt-3 w-100">
+                Hapus Resep
+            </button>
+        </div>
+
+        <script>
+            let token = localStorage.getItem("token");
+            let id = localStorage.getItem("recipe_id");
+
+            fetch(`http://127.0.0.1:8000/api/recipes/${id}`, {
+                headers: { Authorization: "Bearer " + token },
+            })
+                .then((res) => res.json())
+                .then((r) => {
+                    content.innerHTML = `
+        <img src="https://source.unsplash.com/800x400/?food,${r.title}" class="img-fluid mb-3">
+
+        <h3>${r.title}</h3>
+        <p>${r.description}</p>
+
+        <hr>
+
+        <h5>Bahan:</h5>
+        <ul class="list-group mb-3">
+            ${r.ingredients
+                .split(",")
+                .map((i) => `<li class="list-group-item">${i}</li>`)
+                .join("")}
+        </ul>
+
+        <h5>Langkah:</h5>
+        <ol class="list-group list-group-numbered">
+            ${r.steps
+                .split(",")
+                .map((s) => `<li class="list-group-item">${s}</li>`)
+                .join("")}
+        </ol>
+    `;
+                });
+
+            function back() {
+                location.href = "dashboard.html";
+            }
+            function edit() {
+                location.href = "edit.html";
+            }
+
+            function fav() {
+                fetch(`http://127.0.0.1:8000/api/favorite/${id}`, {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + token },
+                }).then(() => alert("❤️ Ditambahkan ke favorit"));
+            }
+
+            function hapus() {
+                location.href = "delete.html";
+            }
+        </script>
+    </body>
+</html>

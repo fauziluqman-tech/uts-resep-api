@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+    <head>
+        <title>Edit Resep</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+    </head>
+
+    <body class="bg-light">
+        <div class="container mt-5">
+            <div class="card shadow p-4">
+                <h3 class="mb-3">✏️ Edit Resep</h3>
+
+                <div class="mb-3">
+                    <label>Judul</label>
+                    <input id="title" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Deskripsi</label>
+                    <textarea id="desc" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Bahan</label>
+                    <textarea id="ing" class="form-control"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Langkah</label>
+                    <textarea id="steps" class="form-control"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="detail.html" class="btn btn-secondary"
+                        >⬅ Kembali</a
+                    >
+                    <button onclick="update()" class="btn btn-primary">
+                        Update
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let token = localStorage.getItem("token");
+            let id = localStorage.getItem("recipe_id");
+
+            fetch(`http://127.0.0.1:8000/api/recipes/${id}`, {
+                headers: { Authorization: "Bearer " + token },
+            })
+                .then((res) => res.json())
+                .then((r) => {
+                    title.value = r.title;
+                    desc.value = r.description;
+                    ing.value = r.ingredients;
+                    steps.value = r.steps.replace(/,/g, "\n");
+                });
+
+            function update() {
+                fetch(`http://127.0.0.1:8000/api/recipes/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + token,
+                    },
+                    body: JSON.stringify({
+                        title: title.value,
+                        description: desc.value,
+                        ingredients: ing.value,
+                        steps: steps.value.replace(/\n/g, ","),
+                    }),
+                }).then(() => {
+                    alert("Berhasil update");
+                    location.href = "detail.html";
+                });
+            }
+        </script>
+    </body>
+</html>
